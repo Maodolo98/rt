@@ -1,217 +1,221 @@
 mod camera;
 mod color;
 mod common;
+mod cube;
+mod cylinder;
 mod hittable;
 mod hittable_list;
 mod material;
 mod ray;
 mod sphere;
-mod cube;
-mod cylinder;
 mod vec3;
 
-use std::fs::File;
-use std::io::{BufWriter, Write};
+use crate::cube::Cube;
+use cylinder::Cylinder;
+use std::io::Write;
 use std::rc::Rc;
 
 use camera::Camera;
 use color::Color;
-use hittable::Hittable;
+use hittable::{HitRecord, Hittable};
 use hittable_list::HittableList;
-use material::Lambertian;
+use material::{Lambertian, Metal};
 use ray::Ray;
 use sphere::Sphere;
-use cube::Cube;
-use cylinder::Cylinder;
-use vec3::{Point3, Vec3};
+use vec3::Point3;
 
-/// Calcule la couleur retournée par un rayon
-fn ray_color(r: &Ray, world: &dyn Hittable, depth: i32) -> Color {
+fn ray_color(r: &Ray, world: &HittableList, depth: i32, light_pos: Point3) -> Color {
     if depth <= 0 {
-        return Color::new(0.0, 0.0, 0.0); // Noir : pas de lumière réfléchie.
+        return Color::new(0.0, 0.0, 0.0); // Noir pour les rayons terminés
     }
 
-    let mut rec = hittable::HitRecord::new();
+    let mut rec = HitRecord::new();
     if world.hit(r, 0.001, common::INFINITY, &mut rec) {
-        let mut scattered = Ray::default();
         let mut attenuation = Color::default();
+        let mut scattered = Ray::default();
+
         if rec
             .mat
             .as_ref()
             .unwrap()
             .scatter(r, &rec, &mut attenuation, &mut scattered)
         {
-            return attenuation * ray_color(&scattered, world, depth - 1);
+            if is_in_shadow(rec.p, world, light_pos) {
+                return Color::new(0.1, 0.1, 0.1); // Ombre noire ou sombre
+            }
+            return attenuation * ray_color(&scattered, world, depth - 1, light_pos);
         }
-        return Color::new(0.0, 0.0, 0.0); // Si aucune diffusion, noir.
+
+        return Color::new(0.0, 0.0, 0.0);
     }
 
-    // Dégradé bleu clair/blanc pour l'arrière-plan
+    // Couleur d'arrière-plan (ciel bleu)
     let unit_direction = vec3::unit_vector(r.direction());
     let t = 0.5 * (unit_direction.y() + 1.0);
     (1.0 - t) * Color::new(1.0, 1.0, 1.0) + t * Color::new(0.5, 0.7, 1.0)
 }
 
-/// Rend une scène et écrit l'image dans un fichier PPM
+
 fn render_scene(
-    filename: &str,
     world: &HittableList,
     cam: &Camera,
-    image_width: i32,
-    image_height: i32,
-    samples_per_pixel: i32,
-    max_depth: i32,
+    width: i32,
+    height: i32,
+    light_pos: Point3,
+    filename: &str,
 ) {
-    let file = File::create(filename).expect("Unable to create file");
-    let mut writer = BufWriter::new(file);
-
-    writeln!(writer, "P3").unwrap();
-    writeln!(writer, "{} {}", image_width, image_height).unwrap();
-    writeln!(writer, "255").unwrap();
-
-    for j in (0..image_height).rev() {
-        eprint!("\rScanlines remaining: {} ", j);
-        for i in 0..image_width {
-            let mut pixel_color = Color::new(0.0, 0.0, 0.0); // Couleur initiale : noir.
-            for _ in 0..samples_per_pixel {
-                let u = (i as f64 + common::random_double()) / (image_width - 1) as f64;
-                let v = (j as f64 + common::random_double()) / (image_height - 1) as f64;
-                let r = cam.get_ray(u, v);
-                pixel_color += ray_color(&r, world, max_depth); // Accumule les couleurs pour antialiasing.
-            }
-            color::write_color(&mut writer, pixel_color, samples_per_pixel);
-        }
-    }
-    eprintln!("\nDone writing to {}", filename);
-}
-
-/// Scène 1 : Une sphère rouge
-fn scene_with_sphere() -> HittableList {
-    let mut world = HittableList::new();
-
-    // Sphère rouge
-    let sphere_material = Rc::new(Lambertian::new(Color::new(0.7, 0.3, 0.3)));
-    world.add(Box::new(Sphere::new(
-        Point3::new(0.0, 0.0, -1.0), // Position de la sphère
-        0.5,                         // Rayon
-        sphere_material,
-    )));
-
-    world
-}
-
-/// Scène 2 : Un cube bleu et un plan gris
-fn scene_with_cube_and_plane() -> HittableList {
-    let mut world = HittableList::new();
-
-    // Plan plat gris
-    let plane_material = Rc::new(Lambertian::new(Color::new(0.8, 0.8, 0.8)));
-    world.add(Box::new(Sphere::new(
-        Point3::new(0.0, -100.5, -1.0), // Simulé par une grande sphère
-        100.0,
-        plane_material,
-    )));
-
-    // Cube bleu
-    let cube_material = Rc::new(Lambertian::new(Color::new(0.3, 0.7, 0.9)));
-    world.add(Box::new(Cube::new(
-        Point3::new(-0.5, 0.0, -1.5), // Coin inférieur gauche
-        Point3::new(0.5, 1.0, -0.5),  // Coin supérieur droit
-        cube_material,
-    )));
-
-    world
-}
-
-/// Scène 3 : Une sphère, un cube, un cylindre et un plan plat
-fn scene_with_all_objects() -> HittableList {
-    let mut world = HittableList::new();
-
-    // Plan plat gris
-    let plane_material = Rc::new(Lambertian::new(Color::new(0.8, 0.8, 0.8)));
-    world.add(Box::new(Sphere::new(
-        Point3::new(0.0, -100.5, -1.0), // Grand plan simulé
-        100.0,
-        plane_material,
-    )));
-
-    // Sphère rouge
-    let sphere_material = Rc::new(Lambertian::new(Color::new(0.7, 0.3, 0.3)));
-    world.add(Box::new(Sphere::new(
-        Point3::new(-1.0, 0.5, -1.0), // Position
-        0.5,                         // Rayon
-        sphere_material,
-    )));
-
-    // Cube bleu
-    let cube_material = Rc::new(Lambertian::new(Color::new(0.3, 0.7, 0.9)));
-    world.add(Box::new(Cube::new(
-        Point3::new(0.0, 0.0, -2.0),  // Coin inférieur gauche
-        Point3::new(1.0, 1.0, -1.0), // Coin supérieur droit
-        cube_material,
-    )));
-
-    // Cylindre vert
-    let cylinder_material = Rc::new(Lambertian::new(Color::new(0.3, 0.9, 0.3)));
-    world.add(Box::new(Cylinder::new(
-        Point3::new(1.0, 0.0, -1.0), // Base du cylindre
-        1.0,                         // Hauteur
-        0.5,                         // Rayon
-        cylinder_material,
-    )));
-
-    world
-}
-fn main() {
-    // Paramètres de l'image
-    const ASPECT_RATIO: f64 = 16.0 / 9.0;
-    const IMAGE_WIDTH: i32 = 400;
-    const IMAGE_HEIGHT: i32 = (IMAGE_WIDTH as f64 / ASPECT_RATIO) as i32;
     const SAMPLES_PER_PIXEL: i32 = 100;
     const MAX_DEPTH: i32 = 50;
 
-    // Configuration de la caméra
-    let lookfrom = Point3::new(3.0, 3.0, 2.0);
-    let lookat = Point3::new(0.0, 0.0, -1.0);
-    let vup = Vec3::new(0.0, 1.0, 0.0);
-    let dist_to_focus = (lookfrom - lookat).length();
-    let aperture = 0.0;
+    let mut file = std::fs::File::create(filename).expect("Unable to create file");
+    writeln!(file, "P3\n{} {}\n255", width, height).expect("Unable to write to file");
 
-    let cam = Camera::new(lookfrom, lookat, vup, 20.0, ASPECT_RATIO, aperture, dist_to_focus);
-
-    // Scène 1 : Une sphère
-    let sphere_world = scene_with_sphere();
-    render_scene(
-        "sphere.ppm",
-        &sphere_world,
-        &cam,
-        IMAGE_WIDTH,
-        IMAGE_HEIGHT,
-        SAMPLES_PER_PIXEL,
-        MAX_DEPTH,
-    );
-
-    // Scène 2 : Un cube et un plan
-    let cube_plane_world = scene_with_cube_and_plane();
-    render_scene(
-        "cube_plane.ppm",
-        &cube_plane_world,
-        &cam,
-        IMAGE_WIDTH,
-        IMAGE_HEIGHT,
-        SAMPLES_PER_PIXEL,
-        MAX_DEPTH,
-    );
-
-    // Scène 3 : Tous les objets
-    let all_objects_world = scene_with_all_objects();
-    render_scene(
-        "all_objects.ppm",
-        &all_objects_world,
-        &cam,
-        IMAGE_WIDTH,
-        IMAGE_HEIGHT,
-        SAMPLES_PER_PIXEL,
-        MAX_DEPTH,
-    );
+    for j in (0..height).rev() {
+        eprint!("\rScanlines remaining: {} ", j);
+        for i in 0..width {
+            let mut pixel_color = Color::new(0.0, 0.0, 0.0);
+            for _ in 0..SAMPLES_PER_PIXEL {
+                let u = (i as f64 + common::random_double()) / (width - 1) as f64;
+                let v = (j as f64 + common::random_double()) / (height - 1) as f64;
+                let r = cam.get_ray(u, v);
+                pixel_color += ray_color(&r, world, MAX_DEPTH, light_pos);
+            }
+            color::write_color(&mut file, pixel_color, SAMPLES_PER_PIXEL);
+        }
+    }
+    eprint!("\nDone: {}\n", filename);
 }
+
+
+
+fn scene1() -> HittableList {
+    let mut world = HittableList::new();
+    let sphere_material = Rc::new(Lambertian::new(Color::new(0.8, 0.3, 0.3)));
+    let sphere = Sphere::new(Point3::new(0.0, 0.0, 0.0), 1.0, sphere_material);
+    world.add(Box::new(sphere));
+
+    world
+}
+
+fn scene2() -> HittableList {
+    let mut world = HittableList::new();
+    let ground_material = Rc::new(Lambertian::new(Color::new(0.2, 0.2, 0.2))); // Luminosité inférieure
+    world.add(Box::new(Sphere::new(
+        Point3::new(0.0, -1000.0, 0.0),
+        1000.0,
+        ground_material,
+    )));
+
+    let cube_material = Rc::new(Lambertian::new(Color::new(0.8, 0.3, 0.3)));
+    let cube = Cube::new(
+        Point3::new(-1.0, -1.0, -1.0),
+        Point3::new(1.0, 1.0, 1.0),
+        cube_material,
+    );
+    world.add(Box::new(cube));
+
+    world
+}
+
+fn scene3() -> HittableList {
+    let mut world = HittableList::new();
+
+    // Sol
+    let ground_material = Rc::new(Lambertian::new(Color::new(0.5, 0.5, 0.5)));
+    world.add(Box::new(Sphere::new(
+        Point3::new(0.0, -1000.0, 0.0),
+        1000.0,
+        ground_material,
+    )));
+
+    // Sphère (placée à gauche)
+    let sphere_material = Rc::new(Lambertian::new(Color::new(0.8, 0.3, 0.3)));
+    let sphere = Sphere::new(Point3::new(-4.0, 1.5, 2.0), 1.5, sphere_material);
+    world.add(Box::new(sphere));
+
+    // Cube (placé au centre)
+    let cube_material = Rc::new(Lambertian::new(Color::new(0.2, 0.6, 0.4)));
+    let cube = Cube::new(
+        Point3::new(3.0, -1.0, -1.0), // Coordonnées minimales
+        Point3::new(5.0, 1.0, 1.0),  // Coordonnées maximales
+        cube_material,
+    );
+    world.add(Box::new(cube));
+
+    // Cylindre (placé à droite)
+    let cylinder_material = Rc::new(Metal::new(Color::new(0.9, 0.1, 0.1), 0.3));
+    let cylinder = Cylinder::new(Point3::new(0.0, 1.0, 0.0), 3.0, 0.75, cylinder_material);
+    world.add(Box::new(cylinder));
+
+    world
+}
+
+fn is_in_shadow(p: Point3, world: &HittableList, light_pos: Point3) -> bool {
+    let direction_to_light = light_pos - p;
+    let light_distance = direction_to_light.length();
+    let shadow_ray = Ray::new(p, vec3::unit_vector(direction_to_light));
+
+    let mut temp_rec = HitRecord::new();
+    if world.hit(&shadow_ray, 0.001, light_distance, &mut temp_rec) {
+        return true; // Un objet bloque la lumière
+    }
+    false
+}
+
+fn main() {
+    const ASPECT_RATIO: f64 = 3.0 / 2.0;
+    const IMAGE_WIDTH: i32 = 800;
+    const IMAGE_HEIGHT: i32 = (IMAGE_WIDTH as f64 / ASPECT_RATIO) as i32;
+
+    // Scene 1: Sphere only
+    let light_pos_scene1 = Point3::new(-5.0, 5.0, -5.0); // Position de la lumière pour scène 1
+    let camera1 = Camera::new(
+        Point3::new(0.0, 0.0, -5.0),
+        Point3::new(0.0, 0.0, 0.0),
+        Point3::new(0.0, 1.0, 0.0),
+        60.0,
+        ASPECT_RATIO,
+        0.1,
+        10.0,
+    );
+    //render_scene(&scene1(), &camera1, IMAGE_WIDTH, IMAGE_HEIGHT, light_pos_scene1, "sphere_scene.ppm");
+
+    // // Scene 2: Plane and Cube
+    let light_pos_scene2 = Point3::new(-10.0, 5.0, 10.0); // Position de la lumière pour scène 2
+    let camera2 = Camera::new(
+        Point3::new(1.0, 2.0, 8.0),
+        Point3::new(0.0, 0.0, 0.0),
+        Point3::new(0.0, 1.0, 0.0),
+        60.0,
+        ASPECT_RATIO,
+        0.1,
+        10.0,
+    );
+    render_scene(&scene2(), &camera2, IMAGE_WIDTH, IMAGE_HEIGHT, light_pos_scene2, "plane_cube_scene.ppm");
+
+    // // Scene 3: All objects (sphere, cube, cylinder, plane)
+    let light_pos_scene3 = Point3::new(-10.0, 10.0, -10.0); // Position de la lumière pour scène 3
+    let camera3 = Camera::new(
+        Point3::new(0.0, 5.0, -15.0),
+        Point3::new(0.0, 0.0, 0.0),
+        Point3::new(0.0, 1.0, 0.0),
+        40.0,
+        ASPECT_RATIO,
+        0.1,
+        10.0,
+    );
+   render_scene(&scene3(), &camera3, IMAGE_WIDTH, IMAGE_HEIGHT, light_pos_scene3, "all_objects_scene.ppm");
+
+    // // Scene 4: Same as scene 3 but with different camera position
+    let camera4 = Camera::new(
+        Point3::new(10.0, 8.0, -10.0),
+        Point3::new(0.0, 0.0, 0.0),
+        Point3::new(0.0, 1.0, 0.0),
+        90.0,
+        ASPECT_RATIO,
+        0.1,
+        10.0,
+    );
+    render_scene(&scene3(), &camera4, IMAGE_WIDTH, IMAGE_HEIGHT, light_pos_scene3, "all_objects_different_perspective.ppm");
+}
+
