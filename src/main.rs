@@ -99,7 +99,7 @@ fn scene1() -> HittableList {
 
 fn scene2() -> HittableList {
     let mut world = HittableList::new();
-    let ground_material = Rc::new(Lambertian::new(Color::new(0.2, 0.2, 0.2))); // Luminosité inférieure
+    let ground_material = Rc::new(Lambertian::new(Color::new(0.5, 0.5, 0.5))); // Luminosité inférieure
     world.add(Box::new(Sphere::new(
         Point3::new(0.0, -1000.0, 0.0),
         1000.0,
@@ -108,7 +108,7 @@ fn scene2() -> HittableList {
 
     let cube_material = Rc::new(Lambertian::new(Color::new(0.8, 0.3, 0.3)));
     let cube = Cube::new(
-        Point3::new(-1.0, -1.0, -1.0),
+        Point3::new(-1.0, 0.0, -1.0),
         Point3::new(1.0, 1.0, 1.0),
         cube_material,
     );
@@ -178,7 +178,7 @@ fn main() {
         0.1,
         10.0,
     );
-    //render_scene(&scene1(), &camera1, IMAGE_WIDTH, IMAGE_HEIGHT, light_pos_scene1, "sphere_scene.ppm");
+    render_scene(&scene1(), &camera1, IMAGE_WIDTH, IMAGE_HEIGHT, light_pos_scene1, "sphere_scene.ppm");
 
     // // Scene 2: Plane and Cube
     let light_pos_scene2 = Point3::new(-10.0, 5.0, 10.0); // Position de la lumière pour scène 2
@@ -193,7 +193,7 @@ fn main() {
     );
     render_scene(&scene2(), &camera2, IMAGE_WIDTH, IMAGE_HEIGHT, light_pos_scene2, "plane_cube_scene.ppm");
 
-    // // Scene 3: All objects (sphere, cube, cylinder, plane)
+    // Scene 3: All objects (sphere, cube, cylinder, plane)
     let light_pos_scene3 = Point3::new(-10.0, 10.0, -10.0); // Position de la lumière pour scène 3
     let camera3 = Camera::new(
         Point3::new(0.0, 5.0, -15.0),
@@ -204,9 +204,9 @@ fn main() {
         0.1,
         10.0,
     );
-   render_scene(&scene3(), &camera3, IMAGE_WIDTH, IMAGE_HEIGHT, light_pos_scene3, "all_objects_scene.ppm");
+    render_scene(&scene3(), &camera3, IMAGE_WIDTH, IMAGE_HEIGHT, light_pos_scene3, "all_objects_scene.ppm");
 
-    // // Scene 4: Same as scene 3 but with different camera position
+    // Scene 4: Same as scene 3 but with different camera position
     let camera4 = Camera::new(
         Point3::new(10.0, 8.0, -10.0),
         Point3::new(0.0, 0.0, 0.0),

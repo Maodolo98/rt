@@ -85,7 +85,7 @@ impl Hittable for Cylinder {
             let p = r.at(t_cap_top);
             if (p.x() - self.base.x()).powi(2) + (p.z() - self.base.z()).powi(2) <= self.radius.powi(2) {
                 hit_anything = true;
-                closest_so_far = t_cap_top;
+                // closest_so_far = t_cap_top;
 
                 rec.t = t_cap_top;
                 rec.p = p;
