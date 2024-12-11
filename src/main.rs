@@ -185,7 +185,7 @@ fn main() {
         10.0,                          // Distance focale
     );
     
-    //render_scene(&scene1(), &camera1, IMAGE_WIDTH, IMAGE_HEIGHT, light_pos_scene1, "sphere_scene.ppm");
+    render_scene(&scene1(), &camera1, IMAGE_WIDTH, IMAGE_HEIGHT, light_pos_scene1, "sphere_scene.ppm");
 
     // // Scene 2: Plane and Cube
     let light_pos_scene2 = Point3::new(-5.0, 5.0, -5.0); // Position de la lumière pour scène 2
@@ -198,7 +198,7 @@ fn main() {
         0.1,
         10.0,
     );
-    //render_scene(&scene2(), &camera2, IMAGE_WIDTH, IMAGE_HEIGHT, light_pos_scene2, "plane_cube_scene.ppm");
+    render_scene(&scene2(), &camera2, IMAGE_WIDTH, IMAGE_HEIGHT, light_pos_scene2, "plane_cube_scene.ppm");
 
     // Scene 3: All objects (sphere, cube, cylinder, plane)
     let light_pos_scene3 = Point3::new(-5.0, 5.0, -5.0); // Position de la lumière pour scène 3
@@ -211,7 +211,7 @@ fn main() {
         0.1,
         10.0,
     );
-    //render_scene(&scene3(), &camera3, IMAGE_WIDTH, IMAGE_HEIGHT, light_pos_scene3, "all_objects_scene.ppm");
+    render_scene(&scene3(), &camera3, IMAGE_WIDTH, IMAGE_HEIGHT, light_pos_scene3, "all_objects_scene.ppm");
 
     // Scene 4: Same as scene 3 but with different camera position
     let camera4 = Camera::new(
