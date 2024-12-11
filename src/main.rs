@@ -41,7 +41,7 @@ fn ray_color(r: &Ray, world: &HittableList, depth: i32, light_pos: Point3) -> Co
             .scatter(r, &rec, &mut attenuation, &mut scattered)
         {
             if is_in_shadow(rec.p, world, light_pos) {
-                return Color::new(0.1, 0.1, 0.1); // Ombre noire ou sombre
+                return Color::new(0.2, 0.2, 0.2); // Ombre noire ou sombre
             }
             return attenuation * ray_color(&scattered, world, depth - 1, light_pos);
         }
@@ -90,8 +90,14 @@ fn render_scene(
 
 fn scene1() -> HittableList {
     let mut world = HittableList::new();
-    let sphere_material = Rc::new(Lambertian::new(Color::new(0.8, 0.3, 0.3)));
-    let sphere = Sphere::new(Point3::new(0.0, 0.0, 0.0), 1.0, sphere_material);
+    let ground_material = Rc::new(Lambertian::new(Color::new(0.5, 0.5, 0.5))); // Luminosité inférieure
+    world.add(Box::new(Sphere::new(
+        Point3::new(0.0, -1000.0, 0.0),
+        1000.0,
+        ground_material,
+    )));
+    let sphere_material = Rc::new(Lambertian::new(Color::new(0.8,0.3,0.3)));
+    let sphere = Sphere::new(Point3::new(0.0, 1.5, 0.0), 1.0, sphere_material);
     world.add(Box::new(sphere));
 
     world
@@ -106,10 +112,10 @@ fn scene2() -> HittableList {
         ground_material,
     )));
 
-    let cube_material = Rc::new(Lambertian::new(Color::new(0.8, 0.3, 0.3)));
+    let cube_material = Rc::new(Lambertian::new(Color::new(0.5, 0.2, 0.2)));
     let cube = Cube::new(
-        Point3::new(-1.0, 0.0, -1.0),
-        Point3::new(1.0, 1.0, 1.0),
+        Point3::new(-1.0, 1.0, 0.0),
+        Point3::new(1.0, 3.0, 2.0),
         cube_material,
     );
     world.add(Box::new(cube));
@@ -129,22 +135,22 @@ fn scene3() -> HittableList {
     )));
 
     // Sphère (placée à gauche)
-    let sphere_material = Rc::new(Lambertian::new(Color::new(0.8, 0.3, 0.3)));
-    let sphere = Sphere::new(Point3::new(-4.0, 1.5, 2.0), 1.5, sphere_material);
+    let sphere_material = Rc::new(Lambertian::new(Color::new(0.8, 0.1, 0.2)));
+    let sphere = Sphere::new(Point3::new(-4.0, 1.5, 2.0), 1.0, sphere_material);
     world.add(Box::new(sphere));
 
     // Cube (placé au centre)
-    let cube_material = Rc::new(Lambertian::new(Color::new(0.2, 0.6, 0.4)));
+    let cube_material = Rc::new(Lambertian::new(Color::new(0.2, 0.2, 0.3)));
     let cube = Cube::new(
-        Point3::new(3.0, -1.0, -1.0), // Coordonnées minimales
-        Point3::new(5.0, 1.0, 1.0),  // Coordonnées maximales
+        Point3::new(3.0, 0.0, -1.0), // Coordonnées minimales
+        Point3::new(5.0, 2.0, 1.0),  // Coordonnées maximales
         cube_material,
     );
     world.add(Box::new(cube));
 
     // Cylindre (placé à droite)
-    let cylinder_material = Rc::new(Metal::new(Color::new(0.9, 0.1, 0.1), 0.3));
-    let cylinder = Cylinder::new(Point3::new(0.0, 1.0, 0.0), 3.0, 0.75, cylinder_material);
+    let cylinder_material = Rc::new(Metal::new(Color::new(0.9, 0.1, 0.1), 0.0));
+    let cylinder = Cylinder::new(Point3::new(0.0, 1.0, 0.0), 1.5, 0.5, cylinder_material);
     world.add(Box::new(cylinder));
 
     world
@@ -170,45 +176,46 @@ fn main() {
     // Scene 1: Sphere only
     let light_pos_scene1 = Point3::new(-5.0, 5.0, -5.0); // Position de la lumière pour scène 1
     let camera1 = Camera::new(
-        Point3::new(0.0, 0.0, -5.0),
-        Point3::new(0.0, 0.0, 0.0),
-        Point3::new(0.0, 1.0, 0.0),
-        60.0,
-        ASPECT_RATIO,
-        0.1,
-        10.0,
+        Point3::new(-2.0, 3.0, -5.5), // Position
+        Point3::new(0.0, 0.0, 0.0),    // Point regardé
+        Point3::new(0.0, 1.0, 0.0),    // Orientation verticale
+        90.0,                          // Champ de vision
+        ASPECT_RATIO,                  // Ratio d'aspect
+        0.1,                           // Aperture
+        10.0,                          // Distance focale
     );
-    render_scene(&scene1(), &camera1, IMAGE_WIDTH, IMAGE_HEIGHT, light_pos_scene1, "sphere_scene.ppm");
+    
+    //render_scene(&scene1(), &camera1, IMAGE_WIDTH, IMAGE_HEIGHT, light_pos_scene1, "sphere_scene.ppm");
 
     // // Scene 2: Plane and Cube
-    let light_pos_scene2 = Point3::new(-10.0, 5.0, 10.0); // Position de la lumière pour scène 2
+    let light_pos_scene2 = Point3::new(-5.0, 5.0, -5.0); // Position de la lumière pour scène 2
     let camera2 = Camera::new(
-        Point3::new(1.0, 2.0, 8.0),
+        Point3::new(0.0, 4.0, -5.5),
         Point3::new(0.0, 0.0, 0.0),
         Point3::new(0.0, 1.0, 0.0),
-        60.0,
+        90.0,
         ASPECT_RATIO,
         0.1,
         10.0,
     );
-    render_scene(&scene2(), &camera2, IMAGE_WIDTH, IMAGE_HEIGHT, light_pos_scene2, "plane_cube_scene.ppm");
+    //render_scene(&scene2(), &camera2, IMAGE_WIDTH, IMAGE_HEIGHT, light_pos_scene2, "plane_cube_scene.ppm");
 
     // Scene 3: All objects (sphere, cube, cylinder, plane)
-    let light_pos_scene3 = Point3::new(-10.0, 10.0, -10.0); // Position de la lumière pour scène 3
+    let light_pos_scene3 = Point3::new(-5.0, 5.0, -5.0); // Position de la lumière pour scène 3
     let camera3 = Camera::new(
-        Point3::new(0.0, 5.0, -15.0),
+        Point3::new(-2.5, 4.0, -5.5),
         Point3::new(0.0, 0.0, 0.0),
         Point3::new(0.0, 1.0, 0.0),
-        40.0,
+        90.0,
         ASPECT_RATIO,
         0.1,
         10.0,
     );
-    render_scene(&scene3(), &camera3, IMAGE_WIDTH, IMAGE_HEIGHT, light_pos_scene3, "all_objects_scene.ppm");
+    //render_scene(&scene3(), &camera3, IMAGE_WIDTH, IMAGE_HEIGHT, light_pos_scene3, "all_objects_scene.ppm");
 
     // Scene 4: Same as scene 3 but with different camera position
     let camera4 = Camera::new(
-        Point3::new(10.0, 8.0, -10.0),
+        Point3::new(-10.0, 5.0, -10.0),
         Point3::new(0.0, 0.0, 0.0),
         Point3::new(0.0, 1.0, 0.0),
         90.0,

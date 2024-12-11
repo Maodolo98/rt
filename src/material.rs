@@ -79,11 +79,11 @@ pub struct Dielectric {
 }
 
 impl Dielectric {
-    // pub fn new(index_of_refraction: f64) -> Dielectric {
-    //     Dielectric {
-    //         ir: index_of_refraction,
-    //     }
-    // }
+    pub fn new(index_of_refraction: f64) -> Dielectric {
+        Dielectric {
+            ir: index_of_refraction,
+        }
+    }
     fn reflectance(cosine: f64, ref_idx: f64) -> f64 {
         // Use Schlick's approximation for reflectance
         let mut r0 = (1.0 - ref_idx) / (1.0 + ref_idx);
