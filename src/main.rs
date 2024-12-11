@@ -24,7 +24,8 @@ use ray::Ray;
 use sphere::Sphere;
 use vec3::Point3;
 
-fn ray_color(r: &Ray, world: &HittableList, depth: i32, light_pos: Point3) -> Color {
+
+fn ray_color(r: &Ray, world: &HittableList, depth: i32, light_pos: Point3, light_intensity: f64) -> Color {
     if depth <= 0 {
         return Color::new(0.0, 0.0, 0.0); // Noir pour les rayons terminés
     }
@@ -43,7 +44,8 @@ fn ray_color(r: &Ray, world: &HittableList, depth: i32, light_pos: Point3) -> Co
             if is_in_shadow(rec.p, world, light_pos) {
                 return Color::new(0.2, 0.2, 0.2); // Ombre noire ou sombre
             }
-            return attenuation * ray_color(&scattered, world, depth - 1, light_pos);
+            // Appliquer la luminosité
+            return attenuation * ray_color(&scattered, world, depth - 1, light_pos, light_intensity) * light_intensity;
         }
 
         return Color::new(0.0, 0.0, 0.0);
@@ -62,10 +64,14 @@ fn render_scene(
     width: i32,
     height: i32,
     light_pos: Point3,
+    light_intensity_percent: u32,
     filename: &str,
 ) {
     const SAMPLES_PER_PIXEL: i32 = 100;
     const MAX_DEPTH: i32 = 50;
+
+    // Convertir le pourcentage en une intensité utilisable
+    let light_intensity = percent_to_intensity(light_intensity_percent);
 
     let mut file = std::fs::File::create(filename).expect("Unable to create file");
     writeln!(file, "P3\n{} {}\n255", width, height).expect("Unable to write to file");
@@ -78,12 +84,16 @@ fn render_scene(
                 let u = (i as f64 + common::random_double()) / (width - 1) as f64;
                 let v = (j as f64 + common::random_double()) / (height - 1) as f64;
                 let r = cam.get_ray(u, v);
-                pixel_color += ray_color(&r, world, MAX_DEPTH, light_pos);
+                pixel_color += ray_color(&r, world, MAX_DEPTH, light_pos, light_intensity);
             }
             color::write_color(&mut file, pixel_color, SAMPLES_PER_PIXEL);
         }
     }
     eprint!("\nDone: {}\n", filename);
+}
+
+fn percent_to_intensity(percent: u32) -> f64 {
+    (percent as f64) / 100.0
 }
 
 
@@ -112,7 +122,7 @@ fn scene2() -> HittableList {
         ground_material,
     )));
 
-    let cube_material = Rc::new(Lambertian::new(Color::new(0.5, 0.2, 0.2)));
+    let cube_material = Rc::new(Lambertian::new(Color::new(0.8, 0.3, 0.3)));
     let cube = Cube::new(
         Point3::new(-1.0, 1.0, 0.0),
         Point3::new(1.0, 3.0, 2.0),
@@ -185,7 +195,7 @@ fn main() {
         10.0,                          // Distance focale
     );
     
-    render_scene(&scene1(), &camera1, IMAGE_WIDTH, IMAGE_HEIGHT, light_pos_scene1, "sphere_scene.ppm");
+    render_scene(&scene1(), &camera1, IMAGE_WIDTH, IMAGE_HEIGHT, light_pos_scene1, 100,"sphere_scene.ppm");
 
     // // Scene 2: Plane and Cube
     let light_pos_scene2 = Point3::new(-5.0, 5.0, -5.0); // Position de la lumière pour scène 2
@@ -198,7 +208,7 @@ fn main() {
         0.1,
         10.0,
     );
-    render_scene(&scene2(), &camera2, IMAGE_WIDTH, IMAGE_HEIGHT, light_pos_scene2, "plane_cube_scene.ppm");
+    render_scene(&scene2(), &camera2, IMAGE_WIDTH, IMAGE_HEIGHT, light_pos_scene2, 90,"plane_cube_scene.ppm");
 
     // Scene 3: All objects (sphere, cube, cylinder, plane)
     let light_pos_scene3 = Point3::new(-5.0, 5.0, -5.0); // Position de la lumière pour scène 3
@@ -211,7 +221,7 @@ fn main() {
         0.1,
         10.0,
     );
-    render_scene(&scene3(), &camera3, IMAGE_WIDTH, IMAGE_HEIGHT, light_pos_scene3, "all_objects_scene.ppm");
+    render_scene(&scene3(), &camera3, IMAGE_WIDTH, IMAGE_HEIGHT, light_pos_scene3, 100,"all_objects_scene.ppm");
 
     // Scene 4: Same as scene 3 but with different camera position
     let camera4 = Camera::new(
@@ -223,6 +233,6 @@ fn main() {
         0.1,
         10.0,
     );
-    render_scene(&scene3(), &camera4, IMAGE_WIDTH, IMAGE_HEIGHT, light_pos_scene3, "all_objects_different_perspective.ppm");
+    render_scene(&scene3(), &camera4, IMAGE_WIDTH, IMAGE_HEIGHT, light_pos_scene3, 100,"all_objects_different_perspective.ppm");
 }
 
