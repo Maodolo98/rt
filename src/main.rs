@@ -160,7 +160,7 @@ fn scene3() -> HittableList {
 
     // Cylindre (placé à droite)
     let cylinder_material = Rc::new(Metal::new(Color::new(0.9, 0.1, 0.1), 0.0));
-    let cylinder = Cylinder::new(Point3::new(0.0, 1.0, 0.0), 1.5, 0.5, cylinder_material);
+    let cylinder = Cylinder::new(Point3::new(0.0, 0.0, 0.0), 1.5, 0.5, cylinder_material);
     world.add(Box::new(cylinder));
 
     world
