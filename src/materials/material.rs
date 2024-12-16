@@ -1,7 +1,7 @@
-use crate::color::Color;
-use crate::hittable::HitRecord;
-use crate::ray::Ray;
-use crate::{common, vec3};
+use crate::core::{common, vec3};
+use crate::Color;
+use crate::core::ray::Ray;
+use crate::objects::hittable::HitRecord;
 
 pub trait Material {
     fn scatter(

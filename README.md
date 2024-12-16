@@ -8,7 +8,7 @@ Bienvenue dans le projet **Ray Tracer**, un programme simple qui utilise le conc
 
 Voici un exemple d'image générée par le Ray Tracer, montrant une sphère avec ombrage :  
 
-![Exemple d'image générée](./image.png)
+![Exemple d'image générée](./raytrace.png)
 
 ---
 

@@ -1,9 +1,8 @@
 use std::rc::Rc;
- 
-use crate::material::Material;
 
-use crate::ray::Ray;
-use crate::vec3::{self, Point3, Vec3};
+use crate::core::vec3::{self, Point3, Vec3};
+use crate::core::ray::Ray;
+use crate::materials::material::Material;
 
 #[derive(Clone, Default)]
 pub struct HitRecord {

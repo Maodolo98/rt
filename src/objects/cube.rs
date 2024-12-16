@@ -1,8 +1,9 @@
 use std::rc::Rc;
-use crate::hittable::{HitRecord, Hittable};
-use crate::material::Material;
-use crate::ray::Ray;
-use crate::vec3::{Point3, Vec3};
+
+use crate::core::vec3::{Point3, Vec3};
+use crate::core::ray::Ray;
+use crate::objects::hittable::{Hittable, HitRecord};
+use crate::materials::material::Material;
 
 /// Représente un cube aligné avec les axes.
 pub struct Cube {

@@ -1,5 +1,6 @@
-use crate::hittable::{HitRecord, Hittable};
-use crate::ray::Ray;
+use crate::objects::hittable::{Hittable, HitRecord};
+use crate::core::ray::Ray;
+
  
 #[derive(Default)]
 pub struct HittableList {

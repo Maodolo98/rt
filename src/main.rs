@@ -1,28 +1,18 @@
+mod core;
+mod objects;
+mod materials;
 mod camera;
-mod color;
-mod common;
-mod cube;
-mod cylinder;
-mod hittable;
-mod hittable_list;
-mod material;
-mod ray;
-mod sphere;
-mod vec3;
 
-use crate::cube::Cube;
-use cylinder::Cylinder;
-use std::io::Write;
+use crate::core::color;
+use crate::core::{ray::Ray, vec3::Point3, color::Color, common};
+use crate::objects::{sphere::Sphere, cube::Cube, cylinder::Cylinder, hittable::Hittable, hittable_list::HittableList};
+use crate::materials::material::{Lambertian, Metal};
+use crate::camera::camera::Camera;
+use crate::objects::hittable::HitRecord;
+
+use core::vec3;
 use std::rc::Rc;
-
-use camera::Camera;
-use color::Color;
-use hittable::{HitRecord, Hittable};
-use hittable_list::HittableList;
-use material::{Lambertian, Metal};
-use ray::Ray;
-use sphere::Sphere;
-use vec3::Point3;
+use std::io::Write;
 
 
 fn ray_color(r: &Ray, world: &HittableList, depth: i32, light_pos: Point3, light_intensity: f64) -> Color {
@@ -76,8 +66,17 @@ fn render_scene(
     let mut file = std::fs::File::create(filename).expect("Unable to create file");
     writeln!(file, "P3\n{} {}\n255", width, height).expect("Unable to write to file");
 
+    let bar_width = 50; // Largeur de la barre
+
     for j in (0..height).rev() {
-        eprint!("\rScanlines remaining: {} ", j);
+        // Calculer le pourcentage de progression
+        let progress = ((height - j) as f64 / height as f64) * 100.0;
+        let filled = (progress / 100.0 * bar_width as f64) as usize;
+
+        // Afficher la barre ASCII
+        print!("\rRendering: [{}>{:<width$}] {:.1}%", "=".repeat(filled), "", progress, width = bar_width - filled);
+        std::io::stdout().flush().unwrap();
+        
         for i in 0..width {
             let mut pixel_color = Color::new(0.0, 0.0, 0.0);
             for _ in 0..SAMPLES_PER_PIXEL {

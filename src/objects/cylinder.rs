@@ -1,8 +1,10 @@
-use crate::hittable::{HitRecord, Hittable};
-use crate::ray::Ray;
-use crate::vec3::{Point3, Vec3, unit_vector};
-use crate::material::Material;
 use std::rc::Rc;
+
+use crate::core::vec3::{unit_vector, Point3, Vec3};
+use crate::core::ray::Ray;
+use crate::objects::hittable::{Hittable, HitRecord};
+use crate::materials::material::Material;
+
 
 pub struct Cylinder {
     base: Point3,

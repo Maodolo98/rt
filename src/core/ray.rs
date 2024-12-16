@@ -1,4 +1,5 @@
-use crate::vec3::{Point3, Vec3};
+use crate::core::vec3::{Vec3, Point3};
+
  
 #[derive(Default)]
 pub struct Ray {
