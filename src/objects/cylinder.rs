@@ -1,12 +1,9 @@
 use std::rc::Rc;
 
-
-
-use crate::core::vec3::{unit_vector, Point3, Vec3};
 use crate::core::ray::Ray;
-use crate::objects::hittable::{Hittable, HitRecord};
+use crate::core::vec3::{unit_vector, Point3, Vec3};
 use crate::materials::material::Material;
-
+use crate::objects::hittable::{HitRecord, Hittable};
 
 pub struct Cylinder {
     base: Point3,
@@ -73,7 +70,9 @@ impl Hittable for Cylinder {
         let t_cap_bottom = (self.base.y() - r.origin().y()) / r.direction().y();
         if t_cap_bottom >= t_min && t_cap_bottom <= closest_so_far {
             let p = r.at(t_cap_bottom);
-            if (p.x() - self.base.x()).powi(2) + (p.z() - self.base.z()).powi(2) <= self.radius.powi(2) {
+            if (p.x() - self.base.x()).powi(2) + (p.z() - self.base.z()).powi(2)
+                <= self.radius.powi(2)
+            {
                 hit_anything = true;
                 closest_so_far = t_cap_bottom;
 
@@ -88,7 +87,9 @@ impl Hittable for Cylinder {
         let t_cap_top = ((self.base.y() + self.height) - r.origin().y()) / r.direction().y();
         if t_cap_top >= t_min && t_cap_top <= closest_so_far {
             let p = r.at(t_cap_top);
-            if (p.x() - self.base.x()).powi(2) + (p.z() - self.base.z()).powi(2) <= self.radius.powi(2) {
+            if (p.x() - self.base.x()).powi(2) + (p.z() - self.base.z()).powi(2)
+                <= self.radius.powi(2)
+            {
                 hit_anything = true;
                 // closest_so_far = t_cap_top;
 
@@ -98,7 +99,7 @@ impl Hittable for Cylinder {
                 rec.mat = Some(self.mat.clone());
             }
         }
-        
+
         hit_anything
     }
 }

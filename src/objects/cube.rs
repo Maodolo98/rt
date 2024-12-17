@@ -1,17 +1,16 @@
 use std::rc::Rc;
 
-use crate::core::vec3::{Point3, Vec3};
 use crate::core::ray::Ray;
-use crate::objects::hittable::{Hittable, HitRecord};
+use crate::core::vec3::{Point3, Vec3};
 use crate::materials::material::Material;
+use crate::objects::hittable::{HitRecord, Hittable};
 
 /// Représente un cube aligné avec les axes.
 pub struct Cube {
-
     min: Point3,
 
     max: Point3,
-    
+
     mat: Rc<dyn Material>,
 }
 

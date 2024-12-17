@@ -1,7 +1,7 @@
 use std::rc::Rc;
 
-use crate::core::vec3::{self, Point3, Vec3};
 use crate::core::ray::Ray;
+use crate::core::vec3::{self, Point3, Vec3};
 use crate::materials::material::Material;
 
 #[derive(Clone, Default)]
@@ -12,7 +12,7 @@ pub struct HitRecord {
     pub t: f64,
     pub front_face: bool,
 }
- 
+
 impl HitRecord {
     pub fn new() -> HitRecord {
         Default::default()
@@ -26,7 +26,7 @@ impl HitRecord {
         };
     }
 }
- 
+
 pub trait Hittable {
     fn hit(&self, ray: &Ray, t_min: f64, t_max: f64, rec: &mut HitRecord) -> bool;
 }

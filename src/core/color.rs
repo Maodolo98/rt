@@ -1,6 +1,6 @@
-use std::io::Write;
-use crate::core::vec3::Vec3;
 use crate::common;
+use crate::core::vec3::Vec3;
+use std::io::Write;
 
 // Type alias
 pub type Color = Vec3;
