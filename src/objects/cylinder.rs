@@ -1,5 +1,7 @@
 use std::rc::Rc;
 
+
+
 use crate::core::vec3::{unit_vector, Point3, Vec3};
 use crate::core::ray::Ray;
 use crate::objects::hittable::{Hittable, HitRecord};
@@ -11,6 +13,7 @@ pub struct Cylinder {
     height: f64,
     radius: f64,
     mat: Rc<dyn Material>,
+    //sedia
 }
 
 impl Cylinder {

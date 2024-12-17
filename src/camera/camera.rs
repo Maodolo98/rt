@@ -1,6 +1,7 @@
 use crate::core::vec3::{self, Point3, Vec3};
 use crate::core::ray::Ray;
 use crate::core::common;
+//sedia
 
  
 pub struct Camera {

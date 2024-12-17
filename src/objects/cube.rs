@@ -7,8 +7,11 @@ use crate::materials::material::Material;
 
 /// Représente un cube aligné avec les axes.
 pub struct Cube {
+
     min: Point3,
+
     max: Point3,
+    
     mat: Rc<dyn Material>,
 }
 
